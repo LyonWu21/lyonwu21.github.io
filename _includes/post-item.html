@@ -1,0 +1,19 @@
+{% assign post = include.post %}
+{% assign post_cat = post.categories | first | default: "Notes" %}
+{% assign raw_desc = post.description | default: post.excerpt %}
+{% assign clean_desc = raw_desc | strip_html | strip_newlines | truncate: 135 %}
+
+<article class="post-item{% if include.filterable %} article-item{% endif %}"{% if include.filterable %} data-categories="{{ post.categories | join: ',' | downcase }}"{% endif %}>
+  <div class="post-item-aside">
+    <time class="post-date" datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: "%Y.%m.%d" }}</time>
+    <span class="category-pill">{{ post_cat }}</span>
+  </div>
+  <div class="post-item-body">
+    <h3 class="post-item-title">
+      <a href="{{ post.url | relative_url }}">{{ post.title }}</a>
+    </h3>
+    {% if clean_desc and clean_desc != "" %}
+      <p class="post-item-desc">{{ clean_desc }}</p>
+    {% endif %}
+  </div>
+</article>

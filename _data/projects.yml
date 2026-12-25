@@ -1,0 +1,41 @@
+# 项目数据配置文件
+# featured: true 的项目会展示在首页 Selected Projects 区块
+# 如需添加封面图，可增加 image: /assets/images/projects/xxx.png
+
+- title: AI 苏轼
+  slug: ai-sushi
+  tagline: AI-powered interactive educational experience
+  description: 基于大语言模型与数字人交互的沉浸式文化教育体验项目，围绕苏轼生平与诗词创作构建可对话、可探索的学习场景。
+  category: AI / Education
+  year: "2026"
+  status: Prototype
+  featured: true
+  tags:
+    - LLM
+    - AI Agent
+    - Interactive Education
+    - Prompt Engineering
+  highlights:
+    - 设计贴合历史语境的角色设定与多轮引导式对话机制
+    - 将知识讲解融入情境互动，提升学习参与感
+  # links:
+  #   github: https://github.com/LyonWu21
+
+- title: Personal Blog & Knowledge Base
+  slug: personal-homepage
+  tagline: Minimalist developer + editorial magazine personal site
+  description: 基于 Jekyll 与 GitHub Pages 构建的个人主页与知识博客，采用极简开发者风与杂志式排版，用于长期沉淀科研记录、技术笔记与生活随笔。
+  category: Open Source
+  year: "2026"
+  status: Active
+  featured: false
+  tags:
+    - Jekyll
+    - CSS Variables
+    - GitHub Pages
+    - Editorial Design
+  highlights:
+    - 零外部构建依赖，原生兼容 GitHub Pages 自动构建流程
+    - 支持深色/浅色主题切换、文章自动目录（TOC）与分类归档
+  links:
+    github: https://github.com/LyonWu21/LyonWu21.github.io

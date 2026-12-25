@@ -1,0 +1,10 @@
+# 近期动态时间线（按时间倒序排列）
+# tag 可选值建议：Site / Research / Tech / Life
+
+- date: "2026-12-25"
+  tag: Site
+  content: 完成个人主页改版，确立「极简开发者风 + 杂志式个人博客」的视觉与内容结构，新增 Projects、Now 与 Articles 归档页。
+
+- date: "2026-07-08"
+  tag: Tech
+  content: 整理发布第一篇 Git & GitHub 基础教程笔记，记录常用命令与 git bundle 离线打包场景。

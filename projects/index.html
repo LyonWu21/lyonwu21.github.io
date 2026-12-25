@@ -1,0 +1,17 @@
+---
+layout: page
+title: Projects
+eyebrow: SELECTED WORK
+subtitle: 科研原型、AI 互动应用与开源实践。重点记录设计动机、技术方案与阶段性成果。
+permalink: /projects/
+---
+
+{% if site.data.projects.size > 0 %}
+  <div class="projects-grid">
+    {% for project in site.data.projects %}
+      {% include project-card.html project=project detailed=true %}
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="empty-state">项目整理中，稍后更新。</div>
+{% endif %}

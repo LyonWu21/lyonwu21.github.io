@@ -1,0 +1,49 @@
+{% assign project = include.project %}
+<article class="project-card">
+  <div class="project-card-top">
+    <span class="project-meta">{{ project.category }}{% if project.year %} · {{ project.year }}{% endif %}</span>
+    {% if project.status %}
+      <span class="status-badge">{{ project.status }}</span>
+    {% endif %}
+  </div>
+
+  <h3 class="project-title">{{ project.title }}</h3>
+  {% if project.tagline %}
+    <p class="project-tagline">{{ project.tagline }}</p>
+  {% endif %}
+  {% if project.description %}
+    <p class="project-desc">{{ project.description }}</p>
+  {% endif %}
+
+  {% if include.detailed and project.highlights %}
+    <ul class="project-highlights">
+      {% for item in project.highlights %}
+        <li>{{ item }}</li>
+      {% endfor %}
+    </ul>
+  {% endif %}
+
+  <div class="project-footer">
+    {% if project.tags %}
+      <div class="tag-list">
+        {% for tag in project.tags limit: 4 %}
+          <span class="tag-pill">{{ tag }}</span>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    {% if project.links %}
+      <div class="project-links">
+        {% if project.links.github %}
+          <a class="project-link" href="{{ project.links.github }}" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+        {% endif %}
+        {% if project.links.demo %}
+          <a class="project-link" href="{{ project.links.demo }}" target="_blank" rel="noopener noreferrer">Demo ↗</a>
+        {% endif %}
+        {% if project.links.paper %}
+          <a class="project-link" href="{{ project.links.paper }}" target="_blank" rel="noopener noreferrer">Paper ↗</a>
+        {% endif %}
+      </div>
+    {% endif %}
+  </div>
+</article>

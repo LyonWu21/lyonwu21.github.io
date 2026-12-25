@@ -1,0 +1,78 @@
+---
+layout: default
+---
+
+{% assign post_cat = page.categories | first | default: "Notes" %}
+{% assign char_count = content | strip_html | strip_newlines | size %}
+{% assign read_mins = char_count | divided_by: 420 %}
+{% if read_mins < 1 %}
+  {% assign read_mins = 1 %}
+{% endif %}
+
+<article class="post-shell">
+  <div class="container">
+    <a class="post-back" href="{{ '/articles/' | relative_url }}">← 返回文章归档</a>
+
+    <div id="post-layout" class="post-layout">
+      <div class="post-main">
+        <header class="post-header">
+          <div class="post-meta-row">
+            <span class="category-pill">{{ post_cat }}</span>
+            <time datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | date: "%Y.%m.%d" }}</time>
+            <span>约 {{ read_mins }} 分钟阅读</span>
+          </div>
+
+          <h1 class="post-title">{{ page.title }}</h1>
+
+          {% if page.description %}
+            <p class="post-lead">{{ page.description }}</p>
+          {% endif %}
+
+          {% if page.tags.size > 0 %}
+            <div class="tag-list">
+              {% for tag in page.tags %}
+                <span class="tag-pill">#{{ tag }}</span>
+              {% endfor %}
+            </div>
+          {% endif %}
+        </header>
+
+        <details id="toc-mobile" class="toc-mobile">
+          <summary>文章目录</summary>
+          <ul id="toc-mobile-list" class="toc-list"></ul>
+        </details>
+
+        <div class="prose post-content">
+          {{ content }}
+        </div>
+
+        {% if page.previous or page.next %}
+          <nav class="post-nav" aria-label="上下篇文章">
+            {% if page.previous %}
+              <a class="post-nav-card" href="{{ page.previous.url | relative_url }}">
+                <span class="post-nav-label">← 上一篇</span>
+                <span class="post-nav-title">{{ page.previous.title }}</span>
+              </a>
+            {% else %}
+              <div></div>
+            {% endif %}
+
+            {% if page.next %}
+              <a class="post-nav-card is-next" href="{{ page.next.url | relative_url }}">
+                <span class="post-nav-label">下一篇 →</span>
+                <span class="post-nav-title">{{ page.next.title }}</span>
+              </a>
+            {% endif %}
+          </nav>
+        {% endif %}
+      </div>
+
+      <aside id="toc-sidebar" class="toc-sidebar" aria-label="文章目录">
+        <div class="toc-sticky">
+          <p class="toc-title">On This Page</p>
+          <ul id="toc-desktop-list" class="toc-list"></ul>
+        </div>
+      </aside>
+    </div>
+  </div>
+</article>

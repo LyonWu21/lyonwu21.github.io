@@ -1,0 +1,77 @@
+---
+layout: default
+---
+
+<section class="hero">
+  <div class="container">
+    <div class="hero-inner">
+      <p class="eyebrow">WELCOME TO MY CORNER OF THE INTERNET</p>
+      <h1 class="hero-title">Hi, I'm {{ site.author.name | default: "Yuto" }}.</h1>
+      <p class="hero-role">{{ site.author.role }}</p>
+      <p class="hero-bio">{{ site.author.bio }}</p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="{{ '/about/' | relative_url }}">关于我 ↗</a>
+        <a class="btn" href="{{ '/projects/' | relative_url }}">我的项目 ↗</a>
+        <a class="btn" href="{{ '/now/' | relative_url }}">近期动态 ↗</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% assign featured_projects = site.data.projects | where: "featured", true %}
+{% if featured_projects.size > 0 %}
+<section class="home-section">
+  <div class="container">
+    <div class="section-header">
+      <h2 class="section-title">Selected Projects</h2>
+      <a class="section-more" href="{{ '/projects/' | relative_url }}">View all →</a>
+    </div>
+    <div class="projects-grid">
+      {% for project in featured_projects limit: 4 %}
+        {% include project-card.html project=project %}
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<section class="home-section">
+  <div class="container">
+    <div class="section-header">
+      <h2 class="section-title">Latest Posts</h2>
+      <a class="section-more" href="{{ '/articles/' | relative_url }}">Archive →</a>
+    </div>
+
+    {% if site.posts.size > 0 %}
+      <div class="post-list">
+        {% for post in site.posts limit: 6 %}
+          {% include post-item.html post=post %}
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="empty-state">暂无文章，敬请期待。</div>
+    {% endif %}
+  </div>
+</section>
+
+{% assign latest_update = site.data.timeline | first %}
+{% if latest_update %}
+<section class="home-section">
+  <div class="container">
+    <div class="section-header">
+      <h2 class="section-title">Now</h2>
+      <a class="section-more" href="{{ '/now/' | relative_url }}">Timeline →</a>
+    </div>
+    <div class="now-snapshot">
+      <div class="now-snapshot-body">
+        <span class="timeline-date">{{ latest_update.date }}</span>
+        {% if latest_update.tag %}
+          <span class="category-pill">{{ latest_update.tag }}</span>
+        {% endif %}
+        <p class="now-snapshot-text">{{ latest_update.content }}</p>
+      </div>
+      <a class="section-more" href="{{ '/now/' | relative_url }}">全部动态 →</a>
+    </div>
+  </div>
+</section>
+{% endif %}
