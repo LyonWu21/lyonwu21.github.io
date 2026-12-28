@@ -1,0 +1,117 @@
+---
+import type { CollectionEntry } from 'astro:content';
+
+export interface Props {
+  post: CollectionEntry<'posts'>;
+  filterable?: boolean;
+}
+
+const { post, filterable = false } = Astro.props;
+const primaryCategory = post.data.categories[0] ?? 'Notes';
+
+const year = post.data.date.getFullYear();
+const month = String(post.data.date.getMonth() + 1).padStart(2, '0');
+const day = String(post.data.date.getDate()).padStart(2, '0');
+const formattedDate = `${year}.${month}.${day}`;
+
+const rawDesc = post.data.description ?? '';
+const cleanDesc = rawDesc.length > 135 ? `${rawDesc.slice(0, 134).trim()}…` : rawDesc;
+const dataCategories = filterable
+  ? post.data.categories.map((c) => c.toLowerCase()).join(',')
+  : undefined;
+---
+
+<article
+  class:list={['post-item', { 'article-item': filterable }]}
+  data-categories={dataCategories}
+>
+  <div class="post-item-aside">
+    <time class="post-date" datetime={post.data.date.toISOString()}>
+      {formattedDate}
+    </time>
+    <span class="category-pill">{primaryCategory}</span>
+  </div>
+  <div class="post-item-body">
+    <h3 class="post-item-title">
+      <a href={`/articles/${post.id}/`}>{post.data.title}</a>
+    </h3>
+    {cleanDesc && <p class="post-item-desc">{cleanDesc}</p>}
+  </div>
+</article>
+
+<style>
+  .post-item {
+    display: grid;
+    grid-template-columns: 112px 1fr;
+    gap: 20px;
+    padding: 20px 12px;
+    margin: 0 -12px;
+    border-radius: var(--radius-md);
+    border-bottom: 1px solid var(--border);
+    align-items: baseline;
+    transition: background-color var(--transition);
+  }
+
+  .post-item:hover {
+    background-color: var(--surface-subtle);
+  }
+
+  .post-item:first-child {
+    padding-top: 12px;
+  }
+
+  .post-item:last-child {
+    border-bottom: none;
+  }
+
+  .post-item-aside {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    align-items: flex-start;
+  }
+
+  .post-date {
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    color: var(--muted);
+  }
+
+  .post-item-title {
+    margin: 0 0 6px;
+    font-size: 1.125rem;
+    font-weight: 600;
+    line-height: 1.4;
+    letter-spacing: -0.015em;
+  }
+
+  .post-item-title a {
+    text-decoration: none;
+  }
+
+  .post-item-title a:hover {
+    color: var(--accent);
+  }
+
+  .post-item-desc {
+    margin: 0;
+    font-size: 0.9375rem;
+    line-height: 1.65;
+    color: var(--text-secondary);
+  }
+
+  @media (max-width: 680px) {
+    .post-item {
+      grid-template-columns: 1fr;
+      gap: 8px;
+      padding: 16px 8px;
+      margin: 0 -8px;
+    }
+
+    .post-item-aside {
+      flex-direction: row;
+      align-items: center;
+      gap: 10px;
+    }
+  }
+</style>

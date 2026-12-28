@@ -1,0 +1,212 @@
+---
+import type { MarkdownHeading } from 'astro';
+import type { CollectionEntry } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import TableOfContents from '@/components/TableOfContents.astro';
+
+export interface Props {
+  post: CollectionEntry<'posts'>;
+  headings: MarkdownHeading[];
+  readingTime: number;
+  prevPost?: CollectionEntry<'posts'> | null;
+  nextPost?: CollectionEntry<'posts'> | null;
+}
+
+const { post, headings, readingTime, prevPost, nextPost } = Astro.props;
+const primaryCategory = post.data.categories[0] ?? 'Notes';
+const hasToc = headings.filter((h) => h.depth === 2 || h.depth === 3).length >= 2;
+
+const year = post.data.date.getFullYear();
+const month = String(post.data.date.getMonth() + 1).padStart(2, '0');
+const day = String(post.data.date.getDate()).padStart(2, '0');
+const formattedDate = `${year}.${month}.${day}`;
+---
+
+<BaseLayout
+  title={post.data.title}
+  description={post.data.description}
+  type="article"
+  publishedTime={post.data.date}
+>
+  <article class="post-shell">
+    <div class="container">
+      <a class="post-back" href="/articles/">← 返回文章归档</a>
+
+      <div class:list={['post-layout', { 'has-toc': hasToc }]}>
+        <div class="post-main reveal">
+          <header class="post-header">
+            <div class="post-meta-row">
+              <span class="category-pill">{primaryCategory}</span>
+              <time datetime={post.data.date.toISOString()}>{formattedDate}</time>
+              <span>约 {readingTime} 分钟阅读</span>
+            </div>
+
+            <h1 class="post-title">{post.data.title}</h1>
+
+            {post.data.description && (
+              <p class="post-lead">{post.data.description}</p>
+            )}
+
+            {post.data.tags.length > 0 && (
+              <div class="tag-list">
+                {post.data.tags.map((tag) => (
+                  <span class="tag-pill">#{tag}</span>
+                ))}
+              </div>
+            )}
+          </header>
+
+          <TableOfContents headings={headings} variant="mobile" />
+
+          <div class="prose post-content">
+            <slot />
+          </div>
+
+          {(prevPost || nextPost) && (
+            <nav class="post-nav" aria-label="上下篇文章">
+              {prevPost ? (
+                <a class="post-nav-card" href={`/articles/${prevPost.id}/`}>
+                  <span class="post-nav-label">← 上一篇</span>
+                  <span class="post-nav-title">{prevPost.data.title}</span>
+                </a>
+              ) : (
+                <div />
+              )}
+
+              {nextPost && (
+                <a class="post-nav-card is-next" href={`/articles/${nextPost.id}/`}>
+                  <span class="post-nav-label">下一篇 →</span>
+                  <span class="post-nav-title">{nextPost.data.title}</span>
+                </a>
+              )}
+            </nav>
+          )}
+        </div>
+
+        <TableOfContents headings={headings} variant="desktop" />
+      </div>
+    </div>
+  </article>
+</BaseLayout>
+
+<style>
+  .post-shell {
+    padding: 44px 0 72px;
+  }
+
+  .post-layout {
+    display: grid;
+    grid-template-columns: minmax(0, var(--prose-width));
+    justify-content: center;
+    gap: 48px;
+  }
+
+  .post-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 24px;
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    color: var(--muted);
+    text-decoration: none;
+    transition: color var(--transition), transform var(--transition);
+  }
+
+  .post-back:hover {
+    color: var(--accent);
+    transform: translateX(-2px);
+  }
+
+  .post-header {
+    margin-bottom: 32px;
+    padding-bottom: 24px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .post-meta-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 14px;
+    margin-bottom: 14px;
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    color: var(--muted);
+  }
+
+  .post-title {
+    margin: 0 0 12px;
+    font-size: clamp(1.8rem, 3.6vw, 2.35rem);
+    font-weight: 700;
+    line-height: 1.25;
+    letter-spacing: -0.025em;
+  }
+
+  .post-lead {
+    margin: 0 0 16px;
+    font-size: 1.08rem;
+    line-height: 1.65;
+    color: var(--text-secondary);
+  }
+
+  .post-nav {
+    margin-top: 48px;
+    padding-top: 28px;
+    border-top: 1px solid var(--border);
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  .post-nav-card {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 16px 18px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    text-decoration: none;
+    transition: border-color var(--transition), box-shadow var(--transition), transform var(--transition);
+  }
+
+  .post-nav-card:hover {
+    border-color: var(--accent-border);
+    box-shadow: var(--shadow-card);
+    transform: translateY(-1px);
+  }
+
+  .post-nav-card.is-next {
+    text-align: right;
+  }
+
+  .post-nav-label {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--muted);
+  }
+
+  .post-nav-title {
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  @media (min-width: 1160px) {
+    .post-layout.has-toc {
+      grid-template-columns: minmax(0, var(--prose-width)) 220px;
+      justify-content: space-between;
+    }
+  }
+
+  @media (max-width: 680px) {
+    .post-nav {
+      grid-template-columns: 1fr;
+    }
+
+    .post-nav-card.is-next {
+      text-align: left;
+    }
+  }
+</style>

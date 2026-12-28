@@ -1,0 +1,248 @@
+---
+import { NAVIGATION, SITE } from '@/config';
+
+const pathname = Astro.url.pathname;
+
+function isActiveRoute(itemUrl: string): boolean {
+  if (itemUrl === '/') return pathname === '/';
+  return pathname.startsWith(itemUrl);
+}
+---
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="site-brand" href="/" aria-label={`${SITE.title} 首页`}>
+      <span>Yuto</span><span class="site-brand-dot">.</span>
+    </a>
+
+    <div class="header-right">
+      <nav class="site-nav" aria-label="主导航">
+        {NAVIGATION.map((item) => {
+          const active = isActiveRoute(item.url);
+          return (
+            <a
+              class:list={['nav-link', { 'is-active': active }]}
+              href={item.url}
+              aria-current={active ? 'page' : undefined}
+            >
+              {item.title}
+            </a>
+          );
+        })}
+      </nav>
+
+      <button
+        id="theme-toggle"
+        class="icon-btn theme-toggle"
+        type="button"
+        aria-label="切换深色模式"
+        aria-pressed="false"
+        title="切换深色/浅色模式"
+      >
+        <svg
+          class="icon-moon"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+        </svg>
+        <svg
+          class="icon-sun"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <circle cx="12" cy="12" r="4"></circle>
+          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+        </svg>
+      </button>
+
+      <button
+        id="mobile-menu-btn"
+        class="icon-btn mobile-menu-btn"
+        type="button"
+        aria-label="打开导航菜单"
+        aria-expanded="false"
+        aria-controls="mobile-nav"
+      >
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+          <path d="M4 7h16M4 12h16M4 17h16"></path>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <nav id="mobile-nav" class="mobile-nav" aria-label="移动端导航">
+    <div class="mobile-nav-inner">
+      {NAVIGATION.map((item) => {
+        const active = isActiveRoute(item.url);
+        return (
+          <a
+            class:list={['nav-link', { 'is-active': active }]}
+            href={item.url}
+            aria-current={active ? 'page' : undefined}
+          >
+            {item.title}
+          </a>
+        );
+      })}
+    </div>
+  </nav>
+</header>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    height: var(--header-height);
+    background-color: var(--header-bg);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--border);
+    transition: background-color var(--transition), border-color var(--transition);
+  }
+
+  .header-inner {
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+  }
+
+  .site-brand {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 1px;
+    font-size: 1.25rem;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    text-decoration: none;
+    color: var(--text);
+  }
+
+  .site-brand-dot {
+    color: var(--accent);
+    transition: transform var(--transition);
+  }
+
+  .site-brand:hover .site-brand-dot {
+    transform: translateY(-1px);
+  }
+
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .site-nav {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .nav-link {
+    padding: 6px 12px;
+    border-radius: var(--radius-sm);
+    font-size: 0.9375rem;
+    font-weight: 500;
+    color: var(--text-secondary);
+    text-decoration: none;
+  }
+
+  .nav-link:hover {
+    color: var(--text);
+    background-color: var(--surface-subtle);
+  }
+
+  .nav-link.is-active {
+    color: var(--accent);
+    background-color: var(--accent-soft);
+  }
+
+  .icon-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition: color var(--transition), border-color var(--transition), background-color var(--transition), transform var(--transition);
+  }
+
+  .icon-btn:hover {
+    color: var(--text);
+    border-color: var(--border-strong);
+    background: var(--surface-subtle);
+    transform: translateY(-1px);
+  }
+
+  .icon-btn svg {
+    width: 17px;
+    height: 17px;
+  }
+
+  .theme-toggle .icon-sun {
+    display: none;
+  }
+
+  :global([data-theme='dark']) .theme-toggle .icon-moon {
+    display: none;
+  }
+
+  :global([data-theme='dark']) .theme-toggle .icon-sun {
+    display: block;
+  }
+
+  .mobile-menu-btn {
+    display: none;
+  }
+
+  .mobile-nav {
+    display: none;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg);
+  }
+
+  .mobile-nav.is-open {
+    display: block;
+  }
+
+  .mobile-nav-inner {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 12px 24px 18px;
+  }
+
+  .mobile-nav .nav-link {
+    padding: 10px 12px;
+    font-size: 1rem;
+  }
+
+  @media (max-width: 680px) {
+    .site-nav {
+      display: none;
+    }
+
+    .mobile-menu-btn {
+      display: inline-flex;
+    }
+  }
+</style>

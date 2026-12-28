@@ -1,0 +1,169 @@
+---
+import type { CollectionEntry } from 'astro:content';
+
+export interface Props {
+  project: CollectionEntry<'projects'>;
+  detailed?: boolean;
+}
+
+const { project, detailed = false } = Astro.props;
+const data = project.data;
+const visibleTags = data.tags.slice(0, 4);
+---
+
+<article class="project-card">
+  <div class="project-card-top">
+    <span class="project-meta">
+      {data.category}{data.year ? ` · ${data.year}` : ''}
+    </span>
+    {data.status && <span class="status-badge">{data.status}</span>}
+  </div>
+
+  <h3 class="project-title">{data.title}</h3>
+  {data.tagline && <p class="project-tagline">{data.tagline}</p>}
+  <p class="project-desc">{data.description}</p>
+
+  {detailed && data.highlights && data.highlights.length > 0 && (
+    <ul class="project-highlights">
+      {data.highlights.map((item) => (
+        <li>{item}</li>
+      ))}
+    </ul>
+  )}
+
+  <div class="project-footer">
+    {visibleTags.length > 0 && (
+      <div class="tag-list">
+        {visibleTags.map((tag) => (
+          <span class="tag-pill">{tag}</span>
+        ))}
+      </div>
+    )}
+
+    {data.links && (
+      <div class="project-links">
+        {data.links.github && (
+          <a class="project-link" href={data.links.github} target="_blank" rel="noopener noreferrer">
+            GitHub ↗
+          </a>
+        )}
+        {data.links.demo && (
+          <a class="project-link" href={data.links.demo} target="_blank" rel="noopener noreferrer">
+            Demo ↗
+          </a>
+        )}
+        {data.links.paper && (
+          <a class="project-link" href={data.links.paper} target="_blank" rel="noopener noreferrer">
+            Paper ↗
+          </a>
+        )}
+      </div>
+    )}
+  </div>
+</article>
+
+<style>
+  .project-card {
+    display: flex;
+    flex-direction: column;
+    padding: 24px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-card);
+    transition: border-color var(--transition), box-shadow var(--transition), transform var(--transition);
+  }
+
+  .project-card:hover {
+    border-color: var(--accent-border);
+    box-shadow: var(--shadow-hover);
+    transform: translateY(-2px);
+  }
+
+  .project-card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+
+  .project-meta {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--muted);
+  }
+
+  .status-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 9px;
+    border-radius: 999px;
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    font-weight: 500;
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+
+  .project-title {
+    margin: 0 0 6px;
+    font-size: 1.2rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+
+  .project-tagline {
+    margin: 0 0 12px;
+    font-size: 0.9375rem;
+    font-weight: 500;
+    color: var(--accent);
+  }
+
+  .project-desc {
+    margin: 0 0 16px;
+    font-size: 0.9375rem;
+    line-height: 1.68;
+    color: var(--text-secondary);
+  }
+
+  .project-highlights {
+    margin: 0 0 16px;
+    padding-left: 18px;
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+  }
+
+  .project-highlights li + li {
+    margin-top: 6px;
+  }
+
+  .project-footer {
+    margin-top: auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+  }
+
+  .project-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .project-link {
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: var(--accent);
+    text-decoration: none;
+  }
+
+  .project-link:hover {
+    text-decoration: underline;
+  }
+</style>

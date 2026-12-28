@@ -1,0 +1,23 @@
+---
+import { getCollection } from 'astro:content';
+import PageLayout from '@/layouts/PageLayout.astro';
+import ProjectCard from '@/components/ProjectCard.astro';
+
+const projects = await getCollection('projects');
+---
+
+<PageLayout
+  title="Projects"
+  eyebrow="SELECTED WORK"
+  subtitle="科研原型、AI 互动应用与开源实践。重点记录设计动机、技术方案与阶段性成果。"
+>
+  {projects.length > 0 ? (
+    <div class="projects-grid">
+      {projects.map((project) => (
+        <ProjectCard project={project} detailed={true} />
+      ))}
+    </div>
+  ) : (
+    <div class="empty-state">项目整理中，稍后更新。</div>
+  )}
+</PageLayout>

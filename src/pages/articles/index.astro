@@ -1,0 +1,125 @@
+---
+import { getCollection, type CollectionEntry } from 'astro:content';
+import PageLayout from '@/layouts/PageLayout.astro';
+import PostItem from '@/components/PostItem.astro';
+import { ARTICLE_CATEGORIES } from '@/config';
+
+const posts = (await getCollection('posts', ({ data }) => !data.draft)).sort(
+  (a, b) => b.data.date.getTime() - a.data.date.getTime()
+);
+
+const categoryCounts = new Map<string, number>();
+for (const cat of ARTICLE_CATEGORIES) {
+  categoryCounts.set(cat.toLowerCase(), 0);
+}
+for (const post of posts) {
+  for (const cat of post.data.categories) {
+    const key = cat.toLowerCase();
+    categoryCounts.set(key, (categoryCounts.get(key) ?? 0) + 1);
+  }
+}
+
+const postsByYear = new Map<number, CollectionEntry<'posts'>[]>();
+for (const post of posts) {
+  const year = post.data.date.getFullYear();
+  const group = postsByYear.get(year) ?? [];
+  group.push(post);
+  postsByYear.set(year, group);
+}
+const sortedYears = Array.from(postsByYear.entries()).sort((a, b) => b[0] - a[0]);
+---
+
+<PageLayout
+  title="Articles"
+  eyebrow="WRITING & NOTES"
+  subtitle="科研思考、技术笔记与生活随笔。按主题筛选，或按年份浏览全部归档。"
+>
+  <div id="article-filter-bar" class="filter-bar" role="group" aria-label="按分类筛选文章">
+    <button class="filter-btn is-active" type="button" data-filter="all" aria-pressed="true">
+      All <span class="filter-count">{posts.length}</span>
+    </button>
+    {ARTICLE_CATEGORIES.map((cat) => {
+      const key = cat.toLowerCase();
+      return (
+        <button class="filter-btn" type="button" data-filter={key} aria-pressed="false">
+          {cat} <span class="filter-count">{categoryCounts.get(key) ?? 0}</span>
+        </button>
+      );
+    })}
+  </div>
+
+  {posts.length > 0 ? (
+    <Fragment>
+      {sortedYears.map(([year, yearPosts]) => (
+        <section class="year-group" aria-label={`${year} 年文章`}>
+          <h2 class="year-heading">{year}</h2>
+          <div class="post-list">
+            {yearPosts.map((post) => (
+              <PostItem post={post} filterable={true} />
+            ))}
+          </div>
+        </section>
+      ))}
+
+      <div id="articles-empty" class="empty-state" hidden>
+        该分类下暂无文章，敬请期待。
+      </div>
+    </Fragment>
+  ) : (
+    <div class="empty-state">暂无文章，敬请期待。</div>
+  )}
+</PageLayout>
+
+<style>
+  .filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 32px;
+  }
+
+  .filter-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 14px;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--text-secondary);
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    cursor: pointer;
+    transition: all var(--transition);
+  }
+
+  .filter-btn:hover {
+    border-color: var(--border-strong);
+    color: var(--text);
+  }
+
+  .filter-btn.is-active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #FFFFFF;
+  }
+
+  .filter-count {
+    font-size: 0.72rem;
+    opacity: 0.72;
+  }
+
+  .year-group + .year-group {
+    margin-top: 40px;
+  }
+
+  .year-heading {
+    margin: 0 0 12px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+    font-family: var(--font-mono);
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--muted);
+  }
+</style>

@@ -1,0 +1,255 @@
+---
+import 'katex/dist/katex.min.css';
+import '@/styles/tokens.css';
+import '@/styles/global.css';
+import Head from '@/components/Head.astro';
+import Header from '@/components/Header.astro';
+import Footer from '@/components/Footer.astro';
+import { SITE } from '@/config';
+
+export interface Props {
+  title?: string;
+  description?: string;
+  type?: 'website' | 'article';
+  publishedTime?: Date;
+}
+
+const { title, description, type, publishedTime } = Astro.props;
+---
+
+<!doctype html>
+<html lang={SITE.lang}>
+  <head>
+    <Head title={title} description={description} type={type} publishedTime={publishedTime} />
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">跳至正文</a>
+
+    <Header />
+
+    <main id="main-content" tabindex="-1">
+      <slot />
+    </main>
+
+    <Footer />
+
+    <script>
+      const THEME_KEY = 'yuto-theme';
+      let tocObserver: IntersectionObserver | null = null;
+      let keydownAbort: AbortController | null = null;
+
+      function applyTheme(theme: 'light' | 'dark') {
+        document.documentElement.setAttribute('data-theme', theme);
+        const toggle = document.getElementById('theme-toggle');
+        if (toggle) {
+          toggle.setAttribute('aria-pressed', theme === 'dark' ? 'true' : 'false');
+        }
+      }
+
+      function initThemeToggle() {
+        const toggle = document.getElementById('theme-toggle');
+        if (!toggle || toggle.dataset.bound === 'true') return;
+        toggle.dataset.bound = 'true';
+
+        const current = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+        toggle.setAttribute('aria-pressed', current === 'dark' ? 'true' : 'false');
+
+        toggle.addEventListener('click', () => {
+          const active = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+          const next = active === 'dark' ? 'light' : 'dark';
+          applyTheme(next);
+          try {
+            localStorage.setItem(THEME_KEY, next);
+          } catch {
+            // Ignore storage errors in restricted environments
+          }
+        });
+      }
+
+      function initMobileNav() {
+        const btn = document.getElementById('mobile-menu-btn');
+        const drawer = document.getElementById('mobile-nav');
+        if (!btn || !drawer || btn.dataset.bound === 'true') return;
+        btn.dataset.bound = 'true';
+
+        const closeMenu = () => {
+          drawer.classList.remove('is-open');
+          btn.setAttribute('aria-expanded', 'false');
+        };
+
+        btn.addEventListener('click', () => {
+          const isOpen = drawer.classList.toggle('is-open');
+          btn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+        });
+
+        drawer.querySelectorAll('a').forEach((link) => {
+          link.addEventListener('click', closeMenu);
+        });
+
+        keydownAbort?.abort();
+        keydownAbort = new AbortController();
+        document.addEventListener(
+          'keydown',
+          (e) => {
+            if (e.key === 'Escape' && drawer.classList.contains('is-open')) {
+              closeMenu();
+            }
+          },
+          { signal: keydownAbort.signal }
+        );
+      }
+
+      function initCodeBlocks() {
+        const blocks = document.querySelectorAll<HTMLPreElement>('.prose pre');
+        blocks.forEach((pre) => {
+          if (pre.closest('.code-block-wrapper')) return;
+
+          const wrapper = document.createElement('div');
+          wrapper.className = 'code-block-wrapper';
+
+          const header = document.createElement('div');
+          header.className = 'code-block-header';
+
+          const langRaw = pre.getAttribute('data-language') || 'text';
+          const langLabel = document.createElement('span');
+          langLabel.className = 'code-lang';
+          langLabel.textContent = langRaw === 'plaintext' ? 'text' : langRaw;
+
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'copy-code-btn';
+          btn.textContent = 'Copy';
+          btn.setAttribute('aria-label', '复制代码');
+
+          btn.addEventListener('click', async () => {
+            const code = pre.innerText || pre.textContent || '';
+            if (!navigator.clipboard) return;
+            try {
+              await navigator.clipboard.writeText(code);
+              btn.textContent = 'Copied';
+              btn.classList.add('is-copied');
+              window.setTimeout(() => {
+                btn.textContent = 'Copy';
+                btn.classList.remove('is-copied');
+              }, 1600);
+            } catch {
+              // Ignore clipboard permission errors
+            }
+          });
+
+          header.appendChild(langLabel);
+          header.appendChild(btn);
+
+          pre.parentNode?.insertBefore(wrapper, pre);
+          wrapper.appendChild(header);
+          wrapper.appendChild(pre);
+        });
+      }
+
+      function initTocScrollSpy() {
+        if (tocObserver) {
+          tocObserver.disconnect();
+          tocObserver = null;
+        }
+
+        const content = document.querySelector('.post-content');
+        const desktopLinks = Array.from(
+          document.querySelectorAll<HTMLAnchorElement>('.toc-sidebar .toc-link[data-toc-id]')
+        );
+        if (!content || desktopLinks.length === 0) return;
+
+        const headingMap = new Map<string, HTMLElement>();
+        content.querySelectorAll<HTMLElement>('h2[id], h3[id]').forEach((h) => {
+          headingMap.set(h.id, h);
+        });
+
+        const targets = desktopLinks
+          .map((link) => {
+            const id = link.dataset.tocId;
+            return id ? headingMap.get(id) : undefined;
+          })
+          .filter((el): el is HTMLElement => Boolean(el));
+
+        if (!targets.length || !('IntersectionObserver' in window)) return;
+
+        tocObserver = new IntersectionObserver(
+          (entries) => {
+            const visible = entries.filter((entry) => entry.isIntersecting);
+            if (!visible.length) return;
+            const activeId = visible[0].target.id;
+            desktopLinks.forEach((link) => {
+              link.classList.toggle('is-active', link.dataset.tocId === activeId);
+            });
+          },
+          { rootMargin: '-80px 0px -68% 0px', threshold: 0.1 }
+        );
+
+        targets.forEach((h) => tocObserver?.observe(h));
+      }
+
+      function initArticleFilter() {
+        const filterBar = document.getElementById('article-filter-bar');
+        if (!filterBar || filterBar.dataset.bound === 'true') return;
+        filterBar.dataset.bound = 'true';
+
+        const buttons = Array.from(filterBar.querySelectorAll<HTMLButtonElement>('.filter-btn'));
+        const items = Array.from(document.querySelectorAll<HTMLElement>('.article-item'));
+        const groups = Array.from(document.querySelectorAll<HTMLElement>('.year-group'));
+        const emptyState = document.getElementById('articles-empty');
+
+        const applyFilter = (category: string) => {
+          let visibleCount = 0;
+
+          buttons.forEach((btn) => {
+            const active = btn.dataset.filter === category;
+            btn.classList.toggle('is-active', active);
+            btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+          });
+
+          items.forEach((item) => {
+            const cats = (item.dataset.categories || '').toLowerCase().split(',');
+            const match = category === 'all' || cats.includes(category);
+            item.style.display = match ? '' : 'none';
+            if (match) visibleCount += 1;
+          });
+
+          groups.forEach((group) => {
+            const hasVisible = Array.from(group.querySelectorAll<HTMLElement>('.article-item')).some(
+              (el) => el.style.display !== 'none'
+            );
+            group.style.display = hasVisible ? '' : 'none';
+          });
+
+          if (emptyState) {
+            emptyState.hidden = visibleCount > 0;
+          }
+        };
+
+        buttons.forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const cat = btn.dataset.filter || 'all';
+            applyFilter(cat);
+            if (cat === 'all') {
+              history.replaceState(null, '', window.location.pathname);
+            } else {
+              history.replaceState(null, '', `#${cat}`);
+            }
+          });
+        });
+
+        const hash = window.location.hash.replace('#', '').toLowerCase();
+        if (hash && buttons.some((b) => b.dataset.filter === hash)) {
+          applyFilter(hash);
+        }
+      }
+
+      document.addEventListener('astro:page-load', () => {
+        initThemeToggle();
+        initMobileNav();
+        initCodeBlocks();
+        initTocScrollSpy();
+        initArticleFilter();
+      });
+    </script>
+  </body>
+</html>

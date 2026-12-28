@@ -1,0 +1,140 @@
+---
+import type { MarkdownHeading } from 'astro';
+
+export interface Props {
+  headings: MarkdownHeading[];
+  variant: 'mobile' | 'desktop';
+}
+
+const { headings, variant } = Astro.props;
+const tocItems = headings.filter((h) => h.depth === 2 || h.depth === 3);
+const hasToc = tocItems.length >= 2;
+---
+
+{hasToc && variant === 'mobile' && (
+  <details class="toc-mobile">
+    <summary>文章目录</summary>
+    <ul class="toc-list">
+      {tocItems.map((h) => (
+        <li>
+          <a href={`#${h.slug}`} class:list={['toc-link', { 'is-h3': h.depth === 3 }]}>
+            {h.text}
+          </a>
+        </li>
+      ))}
+    </ul>
+  </details>
+)}
+
+{hasToc && variant === 'desktop' && (
+  <aside class="toc-sidebar" aria-label="文章目录">
+    <div class="toc-sticky">
+      <p class="toc-title">On This Page</p>
+      <ul class="toc-list">
+        {tocItems.map((h) => (
+          <li>
+            <a
+              href={`#${h.slug}`}
+              class:list={['toc-link', { 'is-h3': h.depth === 3 }]}
+              data-toc-id={h.slug}
+            >
+              {h.text}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </aside>
+)}
+
+<style>
+  .toc-mobile {
+    display: none;
+    margin-bottom: 28px;
+    padding: 12px 16px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+  }
+
+  .toc-mobile summary {
+    cursor: pointer;
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .toc-mobile .toc-list {
+    margin-top: 10px;
+  }
+
+  .toc-sidebar {
+    display: none;
+  }
+
+  .toc-title {
+    margin: 0 0 10px;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .toc-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .toc-list li {
+    margin: 0;
+  }
+
+  .toc-link {
+    display: block;
+    padding: 4px 0 4px 10px;
+    border-left: 2px solid transparent;
+    font-size: 0.84rem;
+    line-height: 1.45;
+    color: var(--muted);
+    text-decoration: none;
+    transition: color var(--transition), border-color var(--transition);
+  }
+
+  .toc-link:hover {
+    color: var(--text);
+  }
+
+  .toc-link.is-active {
+    color: var(--accent);
+    border-left-color: var(--accent);
+    font-weight: 500;
+  }
+
+  .toc-link.is-h3 {
+    padding-left: 20px;
+    font-size: 0.8rem;
+  }
+
+  @media (min-width: 1160px) {
+    .toc-sidebar {
+      display: block;
+    }
+
+    .toc-sticky {
+      position: sticky;
+      top: calc(var(--header-height) + 32px);
+      max-height: calc(100vh - 120px);
+      overflow-y: auto;
+    }
+  }
+
+  @media (max-width: 1159px) {
+    .toc-mobile {
+      display: block;
+    }
+  }
+</style>
