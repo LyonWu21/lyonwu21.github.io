@@ -17,6 +17,7 @@
   tags:
     - Distributed Systems
     - Engineering
+  cover: /assets/images/media/designing-data-intensive-applications.jpg
   # cover: /assets/images/posts/ddia.jpg
 
 - id: interstellar
@@ -30,6 +31,7 @@
   tags:
     - Sci-Fi
     - Rewatch
+  cover: /assets/images/media/interstellar.jpg
 
 - id: balatro
   title: Balatro
@@ -42,6 +44,7 @@
   tags:
     - Roguelike
     - Indie
+  cover: /assets/images/media/balatro.jpg
 
 - id: frieren
   title: 葬送的芙莉莲
@@ -54,6 +57,7 @@
   tags:
     - Anime
     - Fantasy
+  cover: /assets/images/media/frieren.jpg
 
 - id: kind-of-blue
   title: Kind of Blue
@@ -66,6 +70,7 @@
   tags:
     - Jazz
     - Album
+  cover: /assets/images/media/kind-of-blue.jpg
 
 - id: godel-escher-bach
   title: 哥德尔、埃舍尔、巴赫
@@ -77,3 +82,4 @@
   tags:
     - CS
     - Philosophy
+  cover: /assets/images/media/godel-escher-bach.jpg
