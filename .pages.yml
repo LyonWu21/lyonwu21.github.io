@@ -1,0 +1,142 @@
+media:
+  input: public/assets/images/posts
+  output: /assets/images/posts
+  categories: [image]
+
+content:
+  - name: posts
+    label: Articles
+    type: collection
+    path: src/content/posts
+    filename: "{primary}.md"
+    view:
+      fields: [title, categories, date, draft]
+      primary: title
+      sort: [date, title]
+      default:
+        sort: date
+        order: desc
+    fields:
+      - name: title
+        label: Title
+        type: string
+        required: true
+      - name: date
+        label: Date
+        type: date
+        required: true
+        options:
+          format: yyyy-MM-dd
+      - name: categories
+        label: Categories
+        type: select
+        default:
+          - Notes
+        options:
+          multiple: true
+          values:
+            - Research
+            - Notes
+            - Life
+      - name: tags
+        label: Tags
+        type: string
+        list: true
+      - name: description
+        label: Description
+        type: text
+      - name: draft
+        label: Draft
+        type: boolean
+        default: true
+      - name: body
+        label: Body
+        type: rich-text
+
+  - name: projects
+    label: Projects
+    type: file
+    path: src/data/projects.yaml
+    list: true
+    fields:
+      - name: id
+        label: ID
+        type: string
+        required: true
+      - name: title
+        label: Title
+        type: string
+        required: true
+      - name: tagline
+        label: Tagline
+        type: string
+      - name: description
+        label: Description
+        type: text
+        required: true
+      - name: category
+        label: Category
+        type: string
+        required: true
+      - name: year
+        label: Year
+        type: string
+      - name: status
+        label: Status
+        type: string
+      - name: featured
+        label: Featured
+        type: boolean
+        default: false
+      - name: tags
+        label: Tags
+        type: string
+        list: true
+      - name: highlights
+        label: Highlights
+        type: string
+        list: true
+      - name: links
+        label: Links
+        type: object
+        fields:
+          - name: github
+            label: GitHub URL
+            type: string
+          - name: demo
+            label: Demo URL
+            type: string
+          - name: paper
+            label: Paper URL
+            type: string
+
+  - name: timeline
+    label: Timeline
+    type: file
+    path: src/data/timeline.yaml
+    list: true
+    fields:
+      - name: id
+        label: ID
+        type: string
+        required: true
+      - name: date
+        label: Date
+        type: date
+        required: true
+        options:
+          format: yyyy-MM-dd
+      - name: tag
+        label: Tag
+        type: select
+        options:
+          creatable: true
+          values:
+            - Site
+            - Research
+            - Tech
+            - Life
+      - name: content
+        label: Content
+        type: text
+        required: true
