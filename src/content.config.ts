@@ -9,6 +9,10 @@ const nullToUndefined = (val: unknown) => (val === null ? undefined : val);
 
 const optionalString = z.preprocess(emptyToUndefined, z.string().optional());
 const optionalUrl = z.preprocess(emptyToUndefined, z.url().optional());
+const optionalRating = z.preprocess(
+  (val) => (val === '' || val === null || val === undefined ? undefined : Number(val)),
+  z.number().int().min(1).max(5).optional()
+);
 
 const posts = defineCollection({
   loader: glob({ pattern: '**/*.{md,mdx}', base: './src/content/posts' }),
@@ -58,4 +62,22 @@ const timeline = defineCollection({
   }),
 });
 
-export const collections = { posts, projects, timeline };
+const media = defineCollection({
+  loader: file('src/data/media.yaml'),
+  schema: z.object({
+    id: z.string(),
+    title: z.string(),
+    creator: optionalString,
+    type: z.enum(['book', 'screen', 'game', 'music']),
+    status: z.enum(['in-progress', 'done', 'wishlist']).default('done'),
+    rating: optionalRating,
+    date: optionalString,
+    cover: optionalString,
+    note: optionalString,
+    tags: z.preprocess(nullToUndefined, z.array(z.string()).default([])),
+    reviewUrl: optionalString,
+    link: optionalUrl,
+  }),
+});
+
+export const collections = { posts, projects, timeline, media };

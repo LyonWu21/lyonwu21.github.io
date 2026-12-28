@@ -3,6 +3,7 @@ import { getCollection } from 'astro:content';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import ProjectCard from '@/components/ProjectCard.astro';
 import PostItem from '@/components/PostItem.astro';
+import MediaCard from '@/components/MediaCard.astro';
 import { AUTHOR, SITE } from '@/config';
 
 const allPosts = (await getCollection('posts', ({ data }) => !data.draft)).sort(
@@ -11,6 +12,16 @@ const allPosts = (await getCollection('posts', ({ data }) => !data.draft)).sort(
 const latestPosts = allPosts.slice(0, 6);
 
 const featuredProjects = (await getCollection('projects', ({ data }) => data.featured)).slice(0, 4);
+
+const allMedia = await getCollection('media');
+const recentMedia = [
+  ...allMedia
+    .filter((item) => item.data.status === 'in-progress')
+    .sort((a, b) => (b.data.date ?? '').localeCompare(a.data.date ?? '')),
+  ...allMedia
+    .filter((item) => item.data.status === 'done')
+    .sort((a, b) => (b.data.date ?? '').localeCompare(a.data.date ?? '')),
+].slice(0, 4);
 
 const timelineEntries = (await getCollection('timeline')).sort((a, b) =>
   b.data.date.localeCompare(a.data.date)
@@ -69,6 +80,22 @@ const latestUpdate = timelineEntries[0];
       )}
     </div>
   </section>
+
+  {recentMedia.length > 0 && (
+    <section class="home-section reveal reveal-delay-3">
+      <div class="container">
+        <div class="section-header">
+          <h2 class="section-title">Library</h2>
+          <a class="section-more" href="/library/">View library →</a>
+        </div>
+        <div class="media-grid">
+          {recentMedia.map((item) => (
+            <MediaCard item={item} compact={true} />
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
 
   {latestUpdate && (
     <section class="home-section reveal reveal-delay-3">
@@ -177,6 +204,18 @@ const latestUpdate = timelineEntries[0];
     margin: 0;
     font-size: 0.95rem;
     color: var(--text-secondary);
+  }
+
+  .media-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+  }
+
+  @media (max-width: 820px) {
+    .media-grid {
+      grid-template-columns: 1fr;
+    }
   }
 
   @media (max-width: 680px) {

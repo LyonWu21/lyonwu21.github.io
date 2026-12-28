@@ -1,0 +1,286 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { MEDIA_TYPE_META } from '@/config';
+
+export interface Props {
+  item: CollectionEntry<'media'>;
+  compact?: boolean;
+  filterable?: boolean;
+}
+
+const { item, compact = false, filterable = false } = Astro.props;
+const data = item.data;
+const typeMeta = MEDIA_TYPE_META[data.type];
+const visibleTags = data.tags.slice(0, 3);
+const hasCover = Boolean(data.cover);
+const isMusic = data.type === 'music';
+const rating = data.rating;
+const hasFooter = Boolean(data.date || visibleTags.length > 0 || data.reviewUrl || data.link);
+
+const statusLabel =
+  data.status === 'in-progress'
+    ? 'In Progress'
+    : data.status === 'wishlist'
+      ? 'Wishlist'
+      : undefined;
+---
+
+<article
+  class:list={['media-card', { 'has-cover': hasCover, 'is-compact': compact }]}
+  data-media-type={filterable ? data.type : undefined}
+>
+  {hasCover && (
+    <div class:list={['media-cover', { 'is-square': isMusic }]}>
+      <img src={data.cover} alt={`${data.title} 封面`} loading="lazy" decoding="async" />
+    </div>
+  )}
+
+  <div class="media-body">
+    <div class="media-top">
+      <div class="media-badges">
+        <span class="category-pill">{typeMeta.label} · {typeMeta.zh}</span>
+        {statusLabel && (
+          <span class:list={['status-badge', `status-${data.status}`]}>{statusLabel}</span>
+        )}
+      </div>
+
+      {rating !== undefined && (
+        <span class="media-rating" aria-label={`评分 ${rating}/5`} title={`${rating} / 5`}>
+          {Array.from({ length: 5 }, (_, idx) => (
+            <span class={idx < rating ? 'star is-filled' : 'star'} aria-hidden="true">
+              {idx < rating ? '★' : '☆'}
+            </span>
+          ))}
+        </span>
+      )}
+    </div>
+
+    <h3 class="media-title">{data.title}</h3>
+    {data.creator && <p class="media-creator">{data.creator}</p>}
+    {data.note && <p class="media-note">{data.note}</p>}
+
+    {hasFooter && (
+      <div class="media-footer">
+        <div class="media-meta-left">
+          {data.date && <span class="media-date">{data.date}</span>}
+          {!compact && visibleTags.length > 0 && (
+            <div class="tag-list">
+              {visibleTags.map((tag) => (
+                <span class="tag-pill">{tag}</span>
+              ))}
+            </div>
+          )}
+        </div>
+
+        {(data.reviewUrl || data.link) && (
+          <div class="media-links">
+            {data.reviewUrl && (
+              <a class="media-link" href={data.reviewUrl}>
+                长评 ↗
+              </a>
+            )}
+            {data.link && (
+              <a class="media-link" href={data.link} target="_blank" rel="noopener noreferrer">
+                详情 ↗
+              </a>
+            )}
+          </div>
+        )}
+      </div>
+    )}
+  </div>
+</article>
+
+<style>
+  .media-card {
+    display: flex;
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 18px;
+    padding: 22px 24px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-card);
+    transition: border-color var(--transition), box-shadow var(--transition), transform var(--transition);
+  }
+
+  .media-card.is-compact {
+    padding: 18px 20px;
+  }
+
+  .media-card:hover {
+    border-color: var(--accent-border);
+    box-shadow: var(--shadow-hover);
+    transform: translateY(-2px);
+  }
+
+  .media-cover {
+    flex: 0 0 84px;
+    width: 84px;
+    aspect-ratio: 2 / 3;
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+    border: 1px solid var(--border);
+    background: var(--surface-subtle);
+  }
+
+  .media-cover.is-square {
+    aspect-ratio: 1 / 1;
+  }
+
+  .media-cover img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .media-body {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-self: stretch;
+  }
+
+  .media-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px 12px;
+    margin-bottom: 10px;
+  }
+
+  .media-badges {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .status-badge {
+    display: inline-block;
+    padding: 1px 8px;
+    border-radius: 999px;
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    font-weight: 500;
+    border: 1px solid var(--border);
+    background: var(--surface-subtle);
+    color: var(--text-secondary);
+  }
+
+  .status-badge.status-in-progress {
+    border-color: var(--accent-border);
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+
+  .media-rating {
+    display: inline-flex;
+    align-items: center;
+    gap: 1px;
+    font-size: 0.85rem;
+    line-height: 1;
+    letter-spacing: 0.04em;
+    color: var(--border-strong);
+  }
+
+  .media-rating .star.is-filled {
+    color: var(--accent);
+  }
+
+  .media-title {
+    margin: 0 0 4px;
+    font-size: 1.12rem;
+    font-weight: 600;
+    line-height: 1.38;
+    letter-spacing: -0.02em;
+    color: var(--text);
+  }
+
+  .media-card.is-compact .media-title {
+    font-size: 1.04rem;
+  }
+
+  .media-creator {
+    margin: 0 0 10px;
+    font-size: 0.875rem;
+    color: var(--muted);
+  }
+
+  .media-note {
+    margin: 0 0 14px;
+    font-size: 0.925rem;
+    line-height: 1.66;
+    color: var(--text-secondary);
+  }
+
+  .media-card.is-compact .media-note {
+    margin-bottom: 12px;
+    font-size: 0.9rem;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .media-footer {
+    margin-top: auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px 12px;
+    padding-top: 10px;
+    border-top: 1px solid var(--border);
+  }
+
+  .media-meta-left {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 10px;
+    min-width: 0;
+  }
+
+  .media-date {
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  .media-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .media-link {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    font-weight: 500;
+    color: var(--accent);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .media-link:hover {
+    text-decoration: underline;
+  }
+
+  @media (max-width: 520px) {
+    .media-card {
+      padding: 18px;
+      gap: 14px;
+    }
+
+    .media-cover {
+      flex: 0 0 68px;
+      width: 68px;
+    }
+  }
+</style>

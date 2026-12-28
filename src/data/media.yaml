@@ -1,0 +1,79 @@
+# 书影音游乐数据配置文件
+# type: book | screen | game | music
+# status: in-progress | done | wishlist
+# rating: 可选，1–5 整数
+# date: 可选，YYYY-MM-DD 或 YYYY-MM（已完成条目会按年份分组）
+# cover: 可选，本地路径（如 /assets/images/posts/xxx.jpg）或外部图片 URL
+# reviewUrl: 可选，关联的长评文章路径（如 /articles/my-review/）
+# link: 可选，外部详情链接（如豆瓣 / Steam / IMDb / 网易云等）
+
+- id: designing-data-intensive-applications
+  title: Designing Data-Intensive Applications
+  creator: Martin Kleppmann
+  type: book
+  status: in-progress
+  date: "2026-12-10"
+  note: 分布式与数据系统的常读常新之作，正在重读复制与一致性章节。
+  tags:
+    - Distributed Systems
+    - Engineering
+  # cover: /assets/images/posts/ddia.jpg
+
+- id: interstellar
+  title: 星际穿越
+  creator: Christopher Nolan
+  type: screen
+  status: done
+  rating: 5
+  date: "2026-11-02"
+  note: 每次重看都会被配乐与时空尺度打动，科学与情感结合得恰到好处。
+  tags:
+    - Sci-Fi
+    - Rewatch
+
+- id: balatro
+  title: Balatro
+  creator: LocalThunk
+  type: game
+  status: done
+  rating: 5
+  date: "2026-08-19"
+  note: 把扑克牌型构筑做成极简却令人停不下来的 Roguelike，系统设计非常克制。
+  tags:
+    - Roguelike
+    - Indie
+
+- id: frieren
+  title: 葬送的芙莉莲
+  creator: 斋藤圭一郎
+  type: screen
+  status: done
+  rating: 5
+  date: "2025-12-14"
+  note: 节奏舒缓却后劲很足，关于时间、记忆与同行者的温柔叙事。
+  tags:
+    - Anime
+    - Fantasy
+
+- id: kind-of-blue
+  title: Kind of Blue
+  creator: Miles Davis
+  type: music
+  status: done
+  rating: 5
+  date: "2025-09-20"
+  note: 深夜写代码或整理笔记时常放的一张专辑，松弛而克制。
+  tags:
+    - Jazz
+    - Album
+
+- id: godel-escher-bach
+  title: 哥德尔、埃舍尔、巴赫
+  creator: Douglas Hofstadter
+  type: book
+  status: wishlist
+  date: "2026-12-01"
+  note: 准备找一段整块的时间慢慢啃完的经典。
+  tags:
+    - CS
+    - Philosophy

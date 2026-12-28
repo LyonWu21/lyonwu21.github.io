@@ -243,12 +243,70 @@ const { title, description, type, publishedTime } = Astro.props;
         }
       }
 
+      function initLibraryFilter() {
+        const filterBar = document.getElementById('library-filter-bar');
+        if (!filterBar || filterBar.dataset.bound === 'true') return;
+        filterBar.dataset.bound = 'true';
+
+        const buttons = Array.from(filterBar.querySelectorAll<HTMLButtonElement>('.filter-btn'));
+        const items = Array.from(
+          document.querySelectorAll<HTMLElement>('.media-card[data-media-type]')
+        );
+        const sections = Array.from(document.querySelectorAll<HTMLElement>('.library-section'));
+        const emptyState = document.getElementById('library-empty');
+
+        const applyFilter = (type: string) => {
+          let visibleCount = 0;
+
+          buttons.forEach((btn) => {
+            const active = btn.dataset.filter === type;
+            btn.classList.toggle('is-active', active);
+            btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+          });
+
+          items.forEach((item) => {
+            const match = type === 'all' || item.dataset.mediaType === type;
+            item.style.display = match ? '' : 'none';
+            if (match) visibleCount += 1;
+          });
+
+          sections.forEach((section) => {
+            const hasVisible = Array.from(
+              section.querySelectorAll<HTMLElement>('.media-card[data-media-type]')
+            ).some((el) => el.style.display !== 'none');
+            section.style.display = hasVisible ? '' : 'none';
+          });
+
+          if (emptyState) {
+            emptyState.hidden = visibleCount > 0;
+          }
+        };
+
+        buttons.forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const type = btn.dataset.filter || 'all';
+            applyFilter(type);
+            if (type === 'all') {
+              history.replaceState(null, '', window.location.pathname);
+            } else {
+              history.replaceState(null, '', `#${type}`);
+            }
+          });
+        });
+
+        const hash = window.location.hash.replace('#', '').toLowerCase();
+        if (hash && buttons.some((b) => b.dataset.filter === hash)) {
+          applyFilter(hash);
+        }
+      }
+
       document.addEventListener('astro:page-load', () => {
         initThemeToggle();
         initMobileNav();
         initCodeBlocks();
         initTocScrollSpy();
         initArticleFilter();
+        initLibraryFilter();
       });
     </script>
   </body>

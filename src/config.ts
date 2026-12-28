@@ -24,9 +24,23 @@ export const NAVIGATION: NavItem[] = [
   { title: 'Home', url: '/' },
   { title: 'Articles', url: '/articles/' },
   { title: 'Projects', url: '/projects/' },
+  { title: 'Library', url: '/library/' },
   { title: 'Now', url: '/now/' },
   { title: 'About', url: '/about/' },
 ];
 
 export const ARTICLE_CATEGORIES = ['Research', 'Notes', 'Life'] as const;
 export type ArticleCategory = (typeof ARTICLE_CATEGORIES)[number];
+
+export const MEDIA_TYPES = ['book', 'screen', 'game', 'music'] as const;
+export type MediaType = (typeof MEDIA_TYPES)[number];
+
+export const MEDIA_TYPE_META: Record<MediaType, { label: string; zh: string }> = {
+  book: { label: 'Books', zh: '书' },
+  screen: { label: 'Screen', zh: '影视' },
+  game: { label: 'Games', zh: '游戏' },
+  music: { label: 'Music', zh: '音乐' },
+};
+
+export const MEDIA_STATUSES = ['in-progress', 'done', 'wishlist'] as const;
+export type MediaStatus = (typeof MEDIA_STATUSES)[number];

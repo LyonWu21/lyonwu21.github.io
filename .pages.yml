@@ -140,3 +140,72 @@ content:
         label: Content
         type: text
         required: true
+
+  - name: media
+    label: Library
+    type: file
+    path: src/data/media.yaml
+    list: true
+    fields:
+      - name: id
+        label: ID
+        type: string
+        required: true
+      - name: title
+        label: Title
+        type: string
+        required: true
+      - name: creator
+        label: Creator / Author / Director
+        type: string
+      - name: type
+        label: Type
+        type: select
+        required: true
+        options:
+          values:
+            - book
+            - screen
+            - game
+            - music
+      - name: status
+        label: Status
+        type: select
+        required: true
+        default: done
+        options:
+          values:
+            - in-progress
+            - done
+            - wishlist
+      - name: rating
+        label: Rating
+        type: select
+        options:
+          values:
+            - 5
+            - 4
+            - 3
+            - 2
+            - 1
+      - name: date
+        label: Date
+        type: date
+        options:
+          format: yyyy-MM-dd
+      - name: cover
+        label: Cover Image
+        type: image
+      - name: note
+        label: Short Note
+        type: text
+      - name: tags
+        label: Tags
+        type: string
+        list: true
+      - name: reviewUrl
+        label: Review Article URL
+        type: string
+      - name: link
+        label: External Link
+        type: string
