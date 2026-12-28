@@ -1,7 +1,14 @@
 media:
-  input: public/assets/images/posts
-  output: /assets/images/posts
-  categories: [image]
+  - name: posts
+    label: Post Images
+    input: public/assets/images/posts
+    output: /assets/images/posts
+    categories: [image]
+  - name: media
+    label: Library Covers
+    input: public/assets/images/media
+    output: /assets/images/media
+    categories: [image]
 
 content:
   - name: posts
@@ -196,6 +203,8 @@ content:
       - name: cover
         label: Cover Image
         type: image
+        options:
+          media: media
       - name: note
         label: Short Note
         type: text
