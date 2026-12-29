@@ -19,7 +19,7 @@
     - 设计贴合历史语境的角色设定与多轮引导式对话机制
     - 将知识讲解融入情境互动，提升学习参与感
   # links:
-  #   github: https://github.com/LyonWu21
+  #   github: https://github.com/Yut021
 
 - id: personal-homepage
   title: Personal Blog & Knowledge Base
@@ -38,4 +38,4 @@
     - 采用 Astro Content Collections 强类型管理文章、项目与时间线数据
     - 支持 MDX、KaTeX 数学公式、Shiki 浅/深双主题代码高亮与 View Transitions 页面切换
   links:
-    github: https://github.com/LyonWu21/LyonWu21.github.io
+    github: https://github.com/Yut021/yut021.github.io

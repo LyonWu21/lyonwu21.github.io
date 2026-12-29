@@ -29,4 +29,4 @@ npm run preview  # 预览 dist/ 构建产物
 
 ## 部署
 
-推送到 `main` 分支会自动触发 `.github/workflows/deploy.yml`，完成构建并部署至 [https://lyonwu21.github.io](https://lyonwu21.github.io)。
+推送到 `main` 分支会自动触发 `.github/workflows/deploy.yml`，完成构建并部署至 [https://yut021.github.io](https://yut021.github.io)。

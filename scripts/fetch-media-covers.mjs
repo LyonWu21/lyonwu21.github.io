@@ -13,7 +13,7 @@ const PUBLIC_URL_PREFIX = '/assets/images/media';
 
 const FETCH_TIMEOUT_MS = 15000;
 const MIN_IMAGE_BYTES = 1024;
-const USER_AGENT = 'lyonwu21.github.io/fetch-media-covers';
+const USER_AGENT = 'yut021.github.io/fetch-media-covers';
 
 function printHelp() {
   console.log(`Usage: node scripts/fetch-media-covers.mjs [options]

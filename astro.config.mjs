@@ -6,7 +6,7 @@ import remarkMath from 'remark-math';
 import rehypeKatex from 'rehype-katex';
 
 export default defineConfig({
-  site: 'https://lyonwu21.github.io',
+  site: 'https://yut021.github.io',
   integrations: [mdx(), sitemap()],
   markdown: {
     processor: unified({
